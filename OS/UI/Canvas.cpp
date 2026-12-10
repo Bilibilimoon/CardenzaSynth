@@ -3,6 +3,7 @@
 #include "OS/UI/FontAtlas.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 
 namespace ui {

@@ -19,7 +19,9 @@
   if (EMBED) document.documentElement.classList.add('embed');
   // The simulator's own words (status line, hints, HOME, key tips) in Chinese or English: ?lang=zh, or
   // cardenzaEmbed.setLang from the Learn page. The screen is the firmware's and reads as on the device.
-  let lang = new URLSearchParams(location.search).get('lang') === 'zh' ? 'zh' : 'en';
+  const langParam = new URLSearchParams(location.search).get('lang');
+  let lang = langParam ? (langParam === 'zh' ? 'zh' : 'en')
+    : (/^zh/i.test(navigator.language || '') ? 'zh' : 'en');
   const say = (zh, en) => (lang === 'zh' ? zh : en);
 
   // ---------------------------------------------------------------------------------------
@@ -335,7 +337,7 @@
       console.warn('CardenzaWeb: no persistent storage, using memory only', error);
     }
     if (!persistent) {
-      ui.storageInfo.textContent = 'storage: memory only (not kept after reload)';
+      ui.storageInfo.textContent = say('存储：仅内存（刷新后不保留）', 'storage: memory only (not kept after reload)');
       ui.storageInfo.classList.add('err');
       return;
     }
@@ -343,10 +345,10 @@
     FS.syncfs(true, (error) => {
       if (error) {
         console.warn('CardenzaWeb: loading saved storage failed', error);
-        ui.storageInfo.textContent = 'storage: could not load saved data (' + error + ')';
+        ui.storageInfo.textContent = say('存储：读取已保存的数据失败（' + error + '）', 'storage: could not load saved data (' + error + ')');
         ui.storageInfo.classList.add('err');
       } else {
-        ui.storageInfo.textContent = 'storage: kept in this browser';
+        ui.storageInfo.textContent = say('存储：保存在这个浏览器里', 'storage: kept in this browser');
       }
       module.removeRunDependency('cardenza-storage');
     });
@@ -370,16 +372,16 @@
 
   function start() {
     if (typeof window.createCardenzaModule !== 'function') {
-      fail('cardenza.js did not define createCardenzaModule');
+      fail(say('cardenza.js 没有定义 createCardenzaModule', 'cardenza.js did not define createCardenzaModule'));
       return;
     }
-    setState('loading wasm…');
+    setState(say('正在加载 wasm…', 'loading wasm…'));
     showLoading();
     window.createCardenzaModule({
       preRun: [mountStorage],
       print: (text) => console.log(text),
       printErr: (text) => console.warn(text),
-      onAbort: (reason) => fail('The runtime stopped: ' + reason),
+      onAbort: (reason) => fail(say('运行时停止了：' + reason, 'The runtime stopped: ' + reason)),
       cardenzaBooted: () => onBooted(),
       cardenzaFailed: (message) => fail(message),
       cardenzaPresent: () => present(),
@@ -401,9 +403,12 @@
     pixels32 = new Uint32Array(imageData.data.buffer);
     ui.overlay.hidden = true;
     const ms = Math.round(performance.now() - loadStarted);
-    setState('running · booted in ' + ms + ' ms', 'ok');
-    ui.footer.textContent = 'CardenzaSynth firmware app compiled to WebAssembly · boot ' + ms + ' ms · ' +
-      (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' cores · ' : '') + 'no threads';
+    setState(say('运行中 · 启动耗时 ' + ms + ' ms', 'running · booted in ' + ms + ' ms'), 'ok');
+    ui.footer.textContent = say(
+      'CardenzaSynth 固件应用编译成 WebAssembly · 启动 ' + ms + ' ms · ' +
+        (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' 核 · ' : '') + '无线程',
+      'CardenzaSynth firmware app compiled to WebAssembly · boot ' + ms + ' ms · ' +
+        (navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' cores · ' : '') + 'no threads');
     window.cardenzaBootMs = ms;
     present();
     audio.updateUi();
@@ -833,7 +838,7 @@
       } catch (error) {
         console.warn('CardenzaWeb: audio could not start', error);
         mode = 'off';
-        ui.audioInfo.textContent = 'audio failed: ' + (error && error.message || error);
+        ui.audioInfo.textContent = say('音频失败：' + (error && error.message || error), 'audio failed: ' + (error && error.message || error));
         ui.audioInfo.classList.add('err');
       }
       updateUi();
@@ -871,18 +876,18 @@
     function updateUi() {
       const isRunning = running();
       ui.audioDot.className = 'tool-dot' + (isRunning ? ' on' : mode === 'starting' ? ' warn' : '');
-      ui.audioLabel.textContent = isRunning ? 'Audio on' : mode === 'starting' ? 'Starting audio…' : 'Start audio';
+      ui.audioLabel.textContent = isRunning ? say('音频已开', 'Audio on') : mode === 'starting' ? say('正在启动音频…', 'Starting audio…') : say('开始音频', 'Start audio');
       ui.audioHint.hidden = !booted || isRunning || !wanted || mode === 'starting';
       if (isRunning) {
         const ms = (frames) => Math.round(frames * 1000 / sourceRate);
         const output = Math.round(((context.baseLatency || 0) + (context.outputLatency || 0)) * 1000);
         ui.audioInfo.classList.remove('err');
         ui.audioInfo.textContent = (mode === 'worklet' ? 'AudioWorklet' : 'ScriptProcessor') + ' · ' + context.sampleRate + ' Hz' +
-          (context.sampleRate !== sourceRate ? ' (resampled from ' + sourceRate + ')' : '') +
-          ' · buffer ' + (mode === 'worklet' ? ms(target) : ms(4096 * sourceRate / context.sampleRate)) + ' ms' +
-          (output ? ' + output ' + output + ' ms' : '') + (underruns ? ' · underruns ' + underruns : '');
+          (context.sampleRate !== sourceRate ? say('（重采样自 ' + sourceRate + '）', ' (resampled from ' + sourceRate + ')') : '') +
+          say(' · 缓冲 ', ' · buffer ') + (mode === 'worklet' ? ms(target) : ms(4096 * sourceRate / context.sampleRate)) + ' ms' +
+          (output ? say(' + 输出延迟 ' + output + ' ms', ' + output ' + output + ' ms') : '') + (underruns ? say(' · 欠载 ' + underruns, ' · underruns ' + underruns) : '');
       } else if (mode === 'off' && !ui.audioInfo.classList.contains('err')) {
-        ui.audioInfo.textContent = wanted ? '' : 'audio off';
+        ui.audioInfo.textContent = wanted ? '' : say('音频关闭', 'audio off');
       }
     }
 

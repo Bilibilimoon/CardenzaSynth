@@ -1,99 +1,99 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <title>Cardenza Simulator</title>
-  <meta name="description" content="CardenzaSynth groovebox running in the browser: the device firmware's app and synth compiled to WebAssembly.">
+  <title>Cardenza 网页模拟器</title>
+  <meta name="description" content="在浏览器里运行的 CardenzaSynth groovebox：设备固件的应用与音源编译成 WebAssembly。">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23000'/%3E%3Crect x='2' y='3' width='3' height='10' fill='%23ff5a36'/%3E%3Crect x='6' y='3' width='3' height='10' fill='%2336d6e6'/%3E%3Crect x='10' y='3' width='4' height='10' fill='%23e8e8e0'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="cardenza-web.css">
 </head>
 <body>
   <main class="app">
     <header class="topbar">
-      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>CARDENZA <span class="brand-sub">browser simulator</span></div>
-      <div class="state" id="state" role="status">loading…</div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>CARDENZA <span class="brand-sub">网页模拟器</span></div>
+      <div class="state" id="state" role="status">加载中…</div>
     </header>
 
-    <section class="device" aria-label="Cardenza device">
+    <section class="device" aria-label="Cardenza 设备">
       <div class="screen-row">
         <div class="bezel">
-          <canvas id="screen" width="240" height="135" aria-label="Device screen, 240 by 135 pixels"></canvas>
-          <!-- Shown until the wasm build boots; the screen is only ever the C++ framebuffer. -->
+          <canvas id="screen" width="240" height="135" aria-label="设备屏幕，240 × 135 像素"></canvas>
+          <!-- wasm 启动前显示；屏幕本身始终是 C++ 渲染的帧缓冲 -->
           <div class="overlay" id="overlay">
             <div class="overlay-card">
-              <div class="overlay-title" id="overlay-title">LOADING</div>
+              <div class="overlay-title" id="overlay-title">加载中</div>
               <div class="overlay-text" id="overlay-text">cardenza.js / cardenza.wasm
-If this stays, the wasm build is missing: run make web and serve build/web/site.</div>
+一直停在这里的话，说明 wasm 构建缺失：运行 make web，然后托管 build/web/site。</div>
             </div>
           </div>
         </div>
         <div class="side">
-          <button class="home" id="home" type="button" title="HOME side button: not assigned yet (PC key: Home)">
+          <button class="home" id="home" type="button" title="HOME 侧键：还没有功能（电脑键：Home）">
             <span class="home-dot" aria-hidden="true"></span>
             <span class="home-label">HOME</span>
-            <span class="home-sub">unused</span>
+            <span class="home-sub">未用</span>
           </button>
         </div>
       </div>
 
       <div class="keyboard-wrap">
         <div class="zones" aria-hidden="true">
-          <span class="zone zone-left">MODS</span>
-          <span class="zone zone-pads">PADS · play the current track</span>
-          <span class="zone zone-grid">GRID · 4×4 cells on screen</span>
-          <span class="zone zone-right">EDIT</span>
+          <span class="zone zone-left">修饰键</span>
+          <span class="zone zone-pads">PADS · 弹奏当前轨道</span>
+          <span class="zone zone-grid">GRID · 屏幕上的 4×4 格</span>
+          <span class="zone zone-right">编辑</span>
         </div>
-        <div class="keyboard" id="keyboard" role="group" aria-label="4 by 14 key matrix"></div>
+        <div class="keyboard" id="keyboard" role="group" aria-label="4 × 14 按键矩阵"></div>
       </div>
 
-      <div class="statusline" id="statusline" aria-live="polite">Press a computer key or click a key. Right-click latches a key (hold it with the mouse).</div>
+      <div class="statusline" id="statusline" aria-live="polite">按电脑键盘，或者点模拟器的键。右键点一个键会锁住它（像一直按着），再右键点一下松开。</div>
     </section>
 
     <section class="toolbar">
-      <button type="button" class="tool" id="audio-button" title="Start or stop audio output">
-        <span class="tool-dot" id="audio-dot" aria-hidden="true"></span><span id="audio-label">Start audio</span>
+      <button type="button" class="tool" id="audio-button" title="开始或停止音频输出">
+        <span class="tool-dot" id="audio-dot" aria-hidden="true"></span><span id="audio-label">开始音频</span>
       </button>
-      <button type="button" class="tool" id="project-button" title="Copy Cardenza projects (.ccproj) into this browser and open the first one. Nothing is overwritten.">Load project…</button>
-      <button type="button" class="tool" id="wav-button" title="Copy WAV files into the sampler's Sample folder (stored in this browser)">Load WAV…</button>
-      <a class="tool" href="learn/" title="The manual: every key, page and setting, searchable, 中文 / English">Learn · 说明书</a>
+      <button type="button" class="tool" id="project-button" title="把 Cardenza 工程（.ccproj）拷进这个浏览器并打开第一个，不会覆盖已有内容。">载入工程…</button>
+      <button type="button" class="tool" id="wav-button" title="把 WAV 文件拷进采样器的 Sample 文件夹（存在这个浏览器里）">载入 WAV…</button>
+      <a class="tool" href="learn/" title="说明书：每个键、每一页和每个设置，可搜索，中文 / English">Learn · 说明书</a>
       <input type="file" id="project-input" accept=".ccproj,.bak" multiple hidden>
       <input type="file" id="wav-input" accept=".wav,audio/wav,audio/x-wav,audio/*" multiple hidden>
-      <span class="tool-info" id="storage-info">storage: …</span>
+      <span class="tool-info" id="storage-info">存储：…</span>
       <span class="tool-info" id="audio-info"></span>
     </section>
 
     <section class="help">
       <details open>
-        <summary>How to play</summary>
+        <summary>怎么玩</summary>
         <div class="help-grid">
           <div>
-            <h3>Left keys: tap, or hold for a map</h3>
-            <p>Holding a left key turns the screen into a map that matches the <b>GRID</b> (columns 9–12). Pick with the GRID key at the same place.</p>
+            <h3>左侧按键：点一下，或按住看地图</h3>
+            <p>按住左侧某个键，屏幕会变成一张与 <b>GRID</b>（第 9–12 列）对应的地图，用同一位置的 GRID 键选择。</p>
             <ul>
-              <li><b class="c-esc">ESC</b> tap: next scene (INSTR → SEQ → TAPE), cancels pop-ups; in SETUP it goes back. Hold: scene map, GRID columns = 0 SETUP · 1 INSTR · 2 SEQ · 3 TAPE (column 1 is the only way into SETUP: project, files, keys, system).</li>
-              <li><b class="c-tab">TAB</b> tap: next track. Hold: track map, a GRID column per track (row 1 select, 2 mute, 3 solo, 4 sequencer on/off). TAB + ADD/SUB: previous/next track.</li>
-              <li><b class="c-fn">FN</b> is the menu of the current screen. Hold: the menu on the GRID, FN + GRID runs an item; tap: the menu stays open, a GRID key runs an item. <b>6/Y</b> BPM, <b>7/U</b> volume, <b>8/I</b> octave; S save, C/V copy/paste, X clear, Q quantize, D duplicate, T tap tempo; FN + CTRL previous page, FN + ADD/SUB big steps.</li>
-              <li><b class="c-ctrl">CTRL</b> tap: next page. Hold: page map of the scene. CTRL + ADD/SUB turns pages.</li>
+              <li><b class="c-esc">ESC</b> 点：下一个场景（INSTR → SEQ → TAPE），关闭弹窗；在 SETUP 里是返回。按住：场景地图，GRID 列 = 0 SETUP · 1 INSTR · 2 SEQ · 3 TAPE（进 SETUP 只能走第 1 列：工程、文件、按键、系统）。</li>
+              <li><b class="c-tab">TAB</b> 点：下一个轨道。按住：轨道地图，每列一个轨道（第 1 行选中，第 2 行静音，第 3 行独奏，第 4 行音序器开关）。TAB + ADD/SUB：上一个/下一个轨道。</li>
+              <li><b class="c-fn">FN</b> 是当前画面的菜单。按住：菜单显示在 GRID 上，FN + GRID 执行菜单项；点一下：菜单保持打开，按 GRID 键执行。 <b>6/Y</b> BPM，<b>7/U</b> 音量，<b>8/I</b> 八度；S 保存，C/V 复制/粘贴，X 清空，Q 量化，D 复制一份，T 敲击测速；FN + CTRL 上一页，FN + ADD/SUB 大步进。</li>
+              <li><b class="c-ctrl">CTRL</b> 点：下一页。按住：场景的页面地图。CTRL + ADD/SUB 翻页。</li>
             </ul>
           </div>
           <div>
-            <h3>Pads, grid and the right column</h3>
+            <h3>PADS、GRID 和右侧一列</h3>
             <ul>
-              <li><b>PADS</b> (columns 1–8) always play notes on the current track; on T1 drums each column is a drum.</li>
-              <li><b>GRID</b> (columns 9–12) is the 4×4 cell grid in the middle of the screen: steps on SEQ, parameters and slots elsewhere.</li>
-              <li><b>ADD / SUB</b> (+ / −) change values, hold to repeat. <b>ENTER</b> (OK) confirms; on the SEQ note page it is the record key: tap switches PIANO ROLL / STEP REC, hold opens RECORD (live REC and the captured takes). <b>PLAY</b> starts/stops; FN + PLAY arms recording.</li>
-              <li><b>HOME</b> is not assigned yet; FN + ESC stops everything.</li>
+              <li><b>PADS</b>（第 1–8 列）永远弹当前轨道的音；T1 鼓轨里每列一个鼓。</li>
+              <li><b>GRID</b>（第 9–12 列）就是屏幕中间的 4×4 格：在 SEQ 是步进，别处是参数和槽位。</li>
+              <li><b>ADD / SUB</b>（+ / −）改数值，按住连续走。<b>ENTER</b>（OK）确认；在 SEQ 音符页是录音键：点一下切换 PIANO ROLL / STEP REC，按住打开 RECORD（实时录音和已录的 take）。<b>PLAY</b> 开始/停止；FN + PLAY 待命录音。</li>
+              <li><b>HOME</b> 还没分配功能；FN + ESC 全部停止。</li>
             </ul>
-            <h3>First loop</h3>
-            <p>Boots on <b>1 INSTR</b> (VOICE) with T1 drums: ADD/SUB try presets. Tap ESC for <b>2 SEQ</b>, the drum machine: hold a drum pad and tap GRID keys to write steps, press PLAY (Space). Tap TAB for T2 Juno, where the pads are a piano. FN + ESC stops everything. Your work is kept in this browser as you go (also after a reload); save a project with FN + S, or in SETUP → PROJECT (hold ESC, press GRID column 1). Chord and arpeggiator are per track, on the INSTR pages after VOICE.</p>
+            <h3>第一个循环</h3>
+            <p>开机在 <b>1 INSTR</b>（VOICE），T1 是鼓：ADD/SUB 试音色。点 ESC 到 <b>2 SEQ</b> 鼓机：按住一个鼓垫，再点 GRID 键写步进，按 PLAY（空格）。点 TAB 换到 T2 Juno，PADS 就变成钢琴。FN + ESC 全部停止。你做的内容会随时存在这个浏览器里（刷新也在）；用 FN + S 或 SETUP → PROJECT（按住 ESC，点 GRID 第 1 列）保存工程。和弦和琶音器是每个轨道一套，在 INSTR 的 VOICE 后面的页面上。</p>
           </div>
           <div>
-            <h3>Computer keyboard</h3>
-            <p>Keys map by position, whatever your layout: the digit row is row 0, Q row is row 1, A row is row 2, Z row is row 3. Esc or <kbd>`</kbd> = ESC, <kbd>Tab</kbd> = TAB, <kbd>Caps</kbd> or <kbd>Shift</kbd> (left) = FN, <kbd>Ctrl</kbd> = CTRL, <kbd>Backspace</kbd> = ADD, <kbd>\</kbd> = SUB, <kbd>Enter</kbd> = ENTER, <kbd>Space</kbd> = PLAY, <kbd>Home</kbd> = HOME. Each key shows its computer key at the bottom. On macOS Caps Lock latches FN (press again to release); hold left Shift for a momentary FN.</p>
-            <p>Mouse: press and hold a key. Right-click latches a key down (for holding ESC, FN… while clicking the GRID); right-click again to release. Touch: multi-touch works.</p>
-            <p>Projects and presets are kept in this browser (IndexedDB). <b>Load project…</b> copies <code>.ccproj</code> files from a Cardenza's card in here and opens the first; the rest are in SETUP, FILES. <b>Load WAV…</b> copies files into the sampler's Sample folder (converted to mono 16-bit, at most 5 s).</p>
+            <h3>电脑键盘</h3>
+            <p>按键按位置映射，不管你的键盘布局：数字行是第 0 行，Q 行是第 1 行，A 行是第 2 行，Z 行是第 3 行。Esc 或 <kbd>`</kbd> = ESC，<kbd>Tab</kbd> = TAB，<kbd>Caps</kbd> 或左 <kbd>Shift</kbd> = FN，<kbd>Ctrl</kbd> = CTRL，<kbd>Backspace</kbd> = ADD，<kbd>\</kbd> = SUB，<kbd>Enter</kbd> = ENTER，<kbd>Space</kbd> = PLAY，<kbd>Home</kbd> = HOME。每个键的底部显示对应的电脑键。macOS 上 Caps Lock 是锁住 FN（再按一次松开）；按住左 Shift 是临时 FN。</p>
+            <p>鼠标：按住一个键。右键把键锁住（比如按住 ESC、FN…… 再点 GRID），再右键松开。触摸：支持多点触控。</p>
+            <p>工程和音色存在这个浏览器里（IndexedDB）。<b>载入工程…</b> 把 Cardenza 卡上的 <code>.ccproj</code> 文件拷进来并打开第一个，其余在 SETUP 的 FILES 里。<b>载入 WAV…</b> 把文件拷进采样器的 Sample 文件夹（转成单声道 16-bit，最长 5 秒）。</p>
           </div>
         </div>
       </details>
@@ -102,7 +102,7 @@ If this stays, the wasm build is missing: run make web and serve build/web/site.
   </main>
 
   <div class="audio-hint" id="audio-hint" hidden>
-    <span class="audio-hint-icon" aria-hidden="true">♪</span> Click anywhere or press a key to start audio
+    <span class="audio-hint-icon" aria-hidden="true">♪</span> 点一下任意地方或按一个键，打开声音
   </div>
 
   <script src="cardenza.js" defer></script>
